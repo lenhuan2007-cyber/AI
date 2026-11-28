@@ -1,13 +1,417 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#101827" />
-    <title>CPC — Coding Practice Challenge</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
-  </body>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>C Programming Challenge</title>
+  <style>
+    :root {
+      --bg: #0b1120; --panel: #111b2e; --panel-2: #17243a; --line: #263650;
+      --text: #e8eef8; --muted: #93a4bd; --primary: #62a8ff; --primary-2: #2878e5;
+      --green: #39c98a; --yellow: #f4c15d; --red: #ff7373;
+      --radius: 16px; --shadow: 0 14px 35px rgba(0,0,0,.22);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 248px 1fr; }
+    aside { background: #0e1728; border-right: 1px solid var(--line); padding: 24px 16px; display: flex; flex-direction: column; gap: 28px; }
+    .brand { display:flex; align-items:center; gap:12px; padding: 0 8px; }
+    .logo { width: 42px; height:42px; display:grid; place-items:center; border-radius:13px; background:linear-gradient(135deg,#66b4ff,#3677e8); color:#071426; font-weight:900; font-size:20px; }
+    .brand strong { display:block; font-size:17px; letter-spacing:.2px; }
+    .brand small { color:var(--muted); font-size:11px; }
+    .nav-label { color:#71839e; text-transform:uppercase; letter-spacing:1.3px; font-size:10px; padding:0 12px; margin-bottom:8px; font-weight:800; }
+    nav { display:grid; gap:5px; }
+    .nav-btn { border:0; background:transparent; color:#aab8cc; text-align:left; padding:11px 12px; border-radius:11px; display:flex; align-items:center; gap:12px; transition:.2s; }
+    .nav-btn:hover,.nav-btn.active { background:#1a2b45; color:white; }
+    .nav-btn.active { box-shadow: inset 3px 0 var(--primary); }
+    .nav-icon { width:20px; text-align:center; font-size:17px; }
+    .sidebar-bottom { margin-top:auto; background:#14233a; border:1px solid var(--line); padding:14px; border-radius:14px; }
+    .sidebar-bottom p { margin:5px 0 12px; color:var(--muted); font-size:12px; }
+    main { min-width:0; }
+    header { height:76px; border-bottom:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; padding:0 34px; background:rgba(11,17,32,.8); position:sticky; top:0; z-index:5; backdrop-filter:blur(12px); }
+    .crumb { color:var(--muted); font-size:13px; }
+    .header-right { display:flex; align-items:center; gap:18px; }
+    .pill { border:1px solid var(--line); background:var(--panel); border-radius:999px; padding:7px 12px; color:#b9c8dc; font-size:12px; }
+    .avatar { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; background:#244d7e; color:#dcecff; font-weight:800; }
+    .content { max-width:1440px; margin:auto; padding:32px 34px 55px; }
+    .page { display:none; animation:fade .22s ease; }
+    .page.active { display:block; }
+    @keyframes fade { from {opacity:.4; transform:translateY(5px)} to {opacity:1; transform:none} }
+    h1 { font-size:28px; line-height:1.2; margin:0 0 8px; letter-spacing:-.6px; }
+    h2 { font-size:18px; margin:0 0 14px; }
+    h3 { font-size:15px; margin:0 0 8px; }
+    .sub { color:var(--muted); margin:0 0 26px; }
+    .grid { display:grid; gap:18px; }
+    .stats { grid-template-columns:repeat(4,minmax(0,1fr)); margin:24px 0; }
+    .card { background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px; box-shadow:var(--shadow); }
+    .stat-top { display:flex; justify-content:space-between; color:var(--muted); font-size:12px; }
+    .stat-value { font-size:27px; font-weight:800; margin-top:8px; }
+    .stat-note { color:var(--green); font-size:11px; margin-top:2px; }
+    .two-col { grid-template-columns:1.45fr 1fr; }
+    .section-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+    .text-link { color:var(--primary); background:none; border:0; font-size:12px; }
+    .problem-row { display:grid; grid-template-columns:1fr auto auto; gap:16px; align-items:center; padding:14px 0; border-bottom:1px solid var(--line); }
+    .problem-row:last-child { border-bottom:0; }
+    .problem-title { font-weight:700; cursor:pointer; }
+    .problem-title:hover { color:var(--primary); }
+    .meta { color:var(--muted); font-size:12px; margin-top:3px; }
+    .tag { display:inline-flex; align-items:center; padding:4px 9px; border-radius:999px; font-size:11px; font-weight:700; background:#1c3554; color:#9dccff; }
+    .tag.easy { color:#69dda9; background:#153a32; }
+    .tag.medium { color:#f3c76c; background:#41351e; }
+    .tag.hard { color:#ff9292; background:#44272e; }
+    .status { font-size:11px; color:var(--green); }
+    .progress { height:7px; border-radius:99px; background:#263650; overflow:hidden; margin:12px 0 7px; }
+    .progress span { display:block; height:100%; background:linear-gradient(90deg,#438fe9,#55d4ad); border-radius:99px; }
+    .muted { color:var(--muted); }
+    .small { font-size:12px; }
+    .btn { border:1px solid var(--line); background:#1a2a43; color:#e9f2ff; padding:9px 14px; border-radius:10px; font-weight:700; font-size:12px; }
+    .btn:hover { filter:brightness(1.15); }
+    .btn.primary { background:var(--primary-2); border-color:var(--primary-2); color:white; }
+    .btn.ghost { background:transparent; }
+    .btn.success { background:#164b3c; border-color:#226e55; }
+    .toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:18px 0; }
+    input, select { background:#0d1728; border:1px solid var(--line); color:var(--text); border-radius:10px; padding:10px 12px; outline:none; }
+    input:focus,select:focus,textarea:focus { border-color:var(--primary); }
+    .toolbar input { min-width:230px; flex:1; }
+    .table-wrap { overflow:auto; }
+    table { width:100%; border-collapse:collapse; min-width:600px; }
+    th,td { padding:13px 12px; border-bottom:1px solid var(--line); text-align:left; font-size:13px; }
+    th { color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.7px; }
+    .editor-layout { display:grid; grid-template-columns:minmax(280px,.85fr) minmax(420px,1.4fr); gap:18px; align-items:start; }
+    .statement p { color:#c3d0e1; }
+    pre { background:#0a1322; border:1px solid var(--line); border-radius:10px; padding:13px; overflow:auto; color:#c6e2ff; font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace; }
+    .editor-card { padding:0; overflow:hidden; }
+    .editor-top { padding:12px 15px; display:flex; justify-content:space-between; align-items:center; background:#16243a; border-bottom:1px solid var(--line); }
+    .editor-top select { padding:6px 9px; font-size:12px; }
+    textarea.code { width:100%; height:350px; resize:vertical; border:0; border-radius:0; outline:0; padding:18px; background:#091321; color:#d8e7fa; font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace; tab-size:4; }
+    .editor-actions { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:12px 15px; border-top:1px solid var(--line); }
+    .output { min-height:90px; color:#b8c9de; font:12px/1.6 ui-monospace,monospace; white-space:pre-wrap; }
+    .contest-card { display:flex; justify-content:space-between; align-items:center; gap:18px; }
+    .contest-date { color:var(--primary); font-size:12px; font-weight:700; }
+    .rank { color:#f2c76e; font-weight:800; }
+    .empty { padding:28px; text-align:center; color:var(--muted); }
+    .toast { position:fixed; right:24px; bottom:24px; background:#183b35; border:1px solid #2b755f; color:#d9fff0; padding:12px 16px; border-radius:12px; box-shadow:var(--shadow); opacity:0; transform:translateY(10px); transition:.25s; pointer-events:none; z-index:10; }
+    .toast.show { opacity:1; transform:none; }
+    .bar-row { display:grid; grid-template-columns:90px 1fr 32px; gap:10px; align-items:center; margin:12px 0; font-size:12px; }
+    .bar { height:8px; border-radius:99px; background:#263650; overflow:hidden; }
+    .bar span { display:block; height:100%; background:#559ff2; }
+    .mobile-menu { display:none; }
+    @media(max-width:1000px) { .app{grid-template-columns:210px 1fr}.stats{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}.editor-layout{grid-template-columns:1fr} }
+    @media(max-width:700px) {
+      .app{grid-template-columns:1fr} aside{display:none} header{height:64px;padding:0 16px}.mobile-menu{display:inline-flex}.content{padding:24px 16px}
+      .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card{padding:15px}.header-right .pill{display:none}
+      h1{font-size:24px}.problem-row{grid-template-columns:1fr auto}.problem-row .status{display:none}
+      .contest-card{align-items:flex-start;flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">
+      <div class="logo">C</div>
+      <div><strong>CPC Challenge</strong><small>LEARN · CODE · COMPETE</small></div>
+    </div>
+    <div>
+      <div class="nav-label">Không gian học tập</div>
+      <nav>
+        <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">⌂</span> Tổng quan</button>
+        <button class="nav-btn" data-page="problems"><span class="nav-icon">▤</span> Bài tập</button>
+        <button class="nav-btn" data-page="editor"><span class="nav-icon">⌨</span> Code Playground</button>
+        <button class="nav-btn" data-page="submissions"><span class="nav-icon">◷</span> Lịch sử nộp bài</button>
+        <button class="nav-btn" data-page="contests"><span class="nav-icon">⚑</span> Cuộc thi</button>
+        <button class="nav-btn" data-page="leaderboard"><span class="nav-icon">♛</span> Bảng xếp hạng</button>
+        <button class="nav-btn" data-page="profile"><span class="nav-icon">◉</span> Hồ sơ của tôi</button>
+      </nav>
+    </div>
+    <div class="sidebar-bottom">
+      <strong>🎯 Mục tiêu hôm nay</strong>
+      <p>Giải thêm 2 bài tập để duy trì chuỗi luyện tập của bạn.</p>
+      <div class="progress"><span style="width:50%"></span></div>
+      <small class="muted">1/2 bài đã hoàn thành</small>
+    </div>
+  </aside>
+ 
+  <main>
+    <header>
+      <div style="display:flex;align-items:center;gap:12px">
+        <button class="btn ghost mobile-menu" onclick="toggleSidebar()">☰</button>
+        <div class="crumb">CPC <span class="muted">/</span> <span id="breadcrumb">Tổng quan</span></div>
+      </div>
+      <div class="header-right">
+        <span class="pill">🔥 5 ngày liên tiếp</span>
+        <span class="pill">⭐ 1,280 XP</span>
+        <div class="avatar">SV</div>
+      </div>
+    </header>
+ 
+    <div class="content">
+      <!-- DASHBOARD -->
+      <section class="page active" id="dashboard">
+        <h1>Chào mừng trở lại, Minh! 👋</h1>
+        <p class="sub">Tiếp tục luyện tập để nâng cao kỹ năng lập trình C/C++ của bạn.</p>
+        <div class="grid stats">
+          <div class="card"><div class="stat-top"><span>Bài đã giải</span><span>▤</span></div><div class="stat-value">28</div><div class="stat-note">+4 trong tuần này</div></div>
+          <div class="card"><div class="stat-top"><span>Tỷ lệ Accepted</span><span>✓</span></div><div class="stat-value">76%</div><div class="stat-note">+6% so với tuần trước</div></div>
+          <div class="card"><div class="stat-top"><span>Điểm tích lũy</span><span>✦</span></div><div class="stat-value">1,280</div><div class="stat-note">Hạng Silver Coder</div></div>
+          <div class="card"><div class="stat-top"><span>Chuỗi luyện tập</span><span>🔥</span></div><div class="stat-value">5 ngày</div><div class="stat-note">Cố gắng duy trì nhé!</div></div>
+        </div>
+ 
+        <div class="grid two-col">
+          <div class="card">
+            <div class="section-head"><h2>Bài tập nên thử</h2><button class="text-link" onclick="showPage('problems')">Xem tất cả →</button></div>
+            <div id="recommended-list"></div>
+          </div>
+          <div class="card">
+            <div class="section-head"><h2>Tiến độ theo chủ đề</h2><span class="muted small">28/75 bài</span></div>
+            <div class="bar-row"><span>Vòng lặp</span><div class="bar"><span style="width:80%"></span></div><b>16</b></div>
+            <div class="bar-row"><span>Mảng</span><div class="bar"><span style="width:48%"></span></div><b>8</b></div>
+            <div class="bar-row"><span>Hàm</span><div class="bar"><span style="width:25%"></span></div><b>3</b></div>
+            <div class="bar-row"><span>Con trỏ</span><div class="bar"><span style="width:10%"></span></div><b>1</b></div>
+            <div class="progress" style="height:9px;margin-top:20px"><span style="width:37%"></span></div>
+            <div class="small muted">Bạn đã hoàn thành 37% lộ trình hiện tại.</div>
+          </div>
+          <div class="card">
+            <div class="section-head"><h2>Thử thách hôm nay</h2><span class="tag easy">EASY</span></div>
+            <h3>Sum of Array</h3>
+            <p class="muted small">Tính tổng các phần tử trong mảng số nguyên.</p>
+            <div class="contest-date">+20 XP · Còn 12 giờ</div>
+            <button class="btn primary" style="margin-top:14px" onclick="openProblem(2)">Làm thử thách →</button>
+          </div>
+          <div class="card">
+            <div class="section-head"><h2>Cuộc thi sắp diễn ra</h2><button class="text-link" onclick="showPage('contests')">Tất cả →</button></div>
+            <strong>Freshman Coding #01</strong>
+            <p class="muted small">Cuộc thi dành cho sinh viên mới bắt đầu.</p>
+            <div class="contest-date">30/11/2026 · 19:00 – 21:00</div>
+            <button class="btn" style="margin-top:14px" onclick="showPage('contests')">Xem chi tiết</button>
+          </div>
+        </div>
+      </section>
+ 
+      <!-- PROBLEMS -->
+      <section class="page" id="problems">
+        <h1>Kho bài tập</h1>
+        <p class="sub">Chọn thử thách phù hợp và rèn luyện tư duy lập trình từng ngày.</p>
+        <div class="toolbar">
+          <input id="searchProblem" placeholder="⌕  Tìm tên bài tập..." oninput="renderProblems()" />
+          <select id="difficultyFilter" onchange="renderProblems()"><option value="">Tất cả độ khó</option><option>Easy</option><option>Medium</option><option>Hard</option></select>
+          <select id="topicFilter" onchange="renderProblems()"><option value="">Tất cả chủ đề</option><option>Biến & kiểu dữ liệu</option><option>Vòng lặp</option><option>Mảng</option><option>Hàm</option><option>Chuỗi</option><option>Con trỏ</option></select>
+        </div>
+        <div class="card">
+          <div class="section-head"><h2>Danh sách bài tập</h2><span class="muted small" id="problemCount"></span></div>
+          <div id="problem-list"></div>
+        </div>
+      </section>
+ 
+      <!-- EDITOR -->
+      <section class="page" id="editor">
+        <h1>Code Playground</h1>
+        <p class="sub">Viết, chạy thử và gửi lời giải C/C++ ngay trên trình duyệt.</p>
+        <div class="editor-layout">
+          <div class="card statement">
+            <div class="section-head"><span class="tag easy" id="editor-difficulty">EASY</span><span class="muted small" id="editor-topic">Mảng</span></div>
+            <h2 id="editor-title">Tính tổng hai số</h2>
+            <p id="editor-description">Viết chương trình nhập vào hai số nguyên a và b. In ra tổng của hai số.</p>
+            <h3>Input</h3><pre id="editor-input">Một dòng chứa hai số nguyên a và b.</pre>
+            <h3>Output</h3><pre id="editor-output">In ra tổng của hai số.</pre>
+            <h3>Ví dụ</h3>
+            <div class="small muted">Input</div><pre id="sample-input">5 7</pre>
+            <div class="small muted">Output</div><pre id="sample-output">12</pre>
+            <p class="small muted">Giới hạn: 1 giây · 128 MB</p>
+          </div>
+          <div>
+            <div class="card editor-card">
+              <div class="editor-top">
+                <div><strong style="font-size:13px">✦ solution.c</strong><span class="muted small"> · Editor demo</span></div>
+                <select id="language"><option value="c">C (GCC)</option><option value="cpp">C++ (G++)</option></select>
+              </div>
+              <textarea class="code" id="codeEditor" spellcheck="false">#include <stdio.h>
+ 
+int main() {
+    int a, b;
+    scanf("%d %d", &a, &b);
+ 
+    printf("%d\n", a + b);
+    return 0;
+}</textarea>
+              <div class="editor-actions">
+                <span class="muted small">⌨ Ctrl + Enter để chạy thử</span>
+                <div style="display:flex;gap:8px">
+                  <button class="btn" onclick="runCode()">▶ Run</button>
+                  <button class="btn primary" onclick="submitCode()">Submit ↗</button>
+                </div>
+              </div>
+            </div>
+            <div class="card" style="margin-top:16px">
+              <div class="section-head"><h3>Console / Judge Result</h3><span class="tag" id="result-status">Chưa chạy</span></div>
+              <div class="output" id="consoleOutput">Kết quả chạy thử sẽ hiển thị tại đây...</div>
+            </div>
+          </div>
+        </div>
+      </section>
+ 
+      <!-- SUBMISSIONS -->
+      <section class="page" id="submissions">
+        <h1>Lịch sử nộp bài</h1>
+        <p class="sub">Theo dõi các lần gửi bài và kết quả chấm của bạn.</p>
+        <div class="card table-wrap">
+          <table><thead><tr><th>Bài tập</th><th>Ngôn ngữ</th><th>Kết quả</th><th>Điểm</th><th>Thời gian</th></tr></thead>
+          <tbody id="submissionRows">
+            <tr><td>Sum of Two Numbers</td><td>C</td><td class="status">Accepted</td><td>100/100</td><td>Hôm nay, 09:42</td></tr>
+            <tr><td>Even or Odd</td><td>C++</td><td class="status">Accepted</td><td>100/100</td><td>Hôm qua, 20:15</td></tr>
+            <tr><td>Maximum of Three</td><td>C</td><td style="color:var(--red)">Wrong Answer</td><td>60/100</td><td>26/11/2026</td></tr>
+          </tbody></table>
+        </div>
+      </section>
+ 
+      <!-- CONTESTS -->
+      <section class="page" id="contests">
+        <h1>Cuộc thi lập trình</h1>
+        <p class="sub">Thử sức, tích lũy kinh nghiệm và cạnh tranh cùng cộng đồng sinh viên.</p>
+        <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+          <div class="card contest-card"><div><span class="tag easy">SẮP DIỄN RA</span><h2 style="margin-top:12px">Freshman Coding #01</h2><p class="muted small">Dành cho người mới học C/C++ · 5 bài tập</p><div class="contest-date">30/11/2026 · 19:00 – 21:00</div><p class="small muted">128 người quan tâm</p></div><button class="btn primary" onclick="toast('Đã ghi nhận đăng ký demo!')">Đăng ký</button></div>
+          <div class="card contest-card"><div><span class="tag medium">ĐANG DIỄN RA</span><h2 style="margin-top:12px">Array & String Battle</h2><p class="muted small">Mảng và chuỗi · 6 bài tập</p><div class="contest-date">Đang mở · Còn 45 phút</div><p class="small muted">86 người tham gia</p></div><button class="btn primary" onclick="toast('Đang mở trang cuộc thi demo!')">Vào thi</button></div>
+          <div class="card contest-card"><div><span class="tag">ĐÃ KẾT THÚC</span><h2 style="margin-top:12px">C Basics Weekly</h2><p class="muted small">Kiến thức C cơ bản · 4 bài tập</p><div class="contest-date">22/11/2026</div><p class="small muted">214 người tham gia</p></div><button class="btn" onclick="toast('Đang hiển thị kết quả demo!')">Xem kết quả</button></div>
+        </div>
+      </section>
+ 
+      <!-- LEADERBOARD -->
+      <section class="page" id="leaderboard">
+        <h1>Bảng xếp hạng</h1>
+        <p class="sub">Những thành viên tích cực và có thành tích nổi bật trong cộng đồng.</p>
+        <div class="toolbar"><select><option>Toàn thời gian</option><option>Tuần này</option><option>Tháng này</option></select></div>
+        <div class="card table-wrap"><table><thead><tr><th>Hạng</th><th>Sinh viên</th><th>Bài Accepted</th><th>Điểm XP</th><th>Cấp độ</th></tr></thead>
+          <tbody>
+            <tr><td class="rank">🥇 1</td><td><strong>Nguyễn Hoàng An</strong></td><td>142</td><td>4,820</td><td>Gold</td></tr>
+            <tr><td class="rank">🥈 2</td><td><strong>Trần Minh Khoa</strong></td><td>118</td><td>3,950</td><td>Gold</td></tr>
+            <tr><td class="rank">🥉 3</td><td><strong>Lê Gia Huy</strong></td><td>96</td><td>3,210</td><td>Silver</td></tr>
+            <tr><td>4</td><td>Phạm Minh (Bạn)</td><td>28</td><td>1,280</td><td>Silver</td></tr>
+            <tr><td>5</td><td>Võ Thanh Tùng</td><td>24</td><td>1,150</td><td>Bronze</td></tr>
+          </tbody></table></div>
+      </section>
+ 
+      <!-- PROFILE -->
+      <section class="page" id="profile">
+        <h1>Hồ sơ của tôi</h1>
+        <p class="sub">Thông tin cá nhân và hành trình luyện tập của bạn.</p>
+        <div class="grid two-col">
+          <div class="card">
+            <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px"><div class="avatar" style="width:58px;height:58px;font-size:20px">SV</div><div><h2 style="margin:0">Phạm Minh</h2><span class="muted small">student@example.com</span></div></div>
+            <div class="bar-row"><span>Thành viên từ</span><strong style="grid-column:span 2">Tháng 09/2026</strong></div>
+            <div class="bar-row"><span>Cấp độ</span><strong style="grid-column:span 2">Silver Coder</strong></div>
+            <div class="bar-row"><span>Điểm XP</span><strong style="grid-column:span 2">1,280</strong></div>
+            <button class="btn" onclick="toast('Chức năng chỉnh sửa hồ sơ sẽ được kết nối backend.')">Chỉnh sửa hồ sơ</button>
+          </div>
+          <div class="card"><h2>Thành tích</h2><div class="grid" style="grid-template-columns:repeat(2,1fr)">
+            <div class="card" style="box-shadow:none;background:#14243a"><div style="font-size:24px">🚀</div><strong>First Submit</strong><div class="muted small">Nộp bài đầu tiên</div></div>
+            <div class="card" style="box-shadow:none;background:#14243a"><div style="font-size:24px">🏆</div><strong>Problem Solver</strong><div class="muted small">Giải 25 bài</div></div>
+            <div class="card" style="box-shadow:none;background:#14243a"><div style="font-size:24px">🔥</div><strong>On a Streak</strong><div class="muted small">Luyện tập 5 ngày</div></div>
+            <div class="card" style="box-shadow:none;background:#14243a"><div style="font-size:24px">💡</div><strong>Quick Learner</strong><div class="muted small">Hoàn thành 5 bài Easy</div></div>
+          </div></div>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+ 
+<script>
+  const problems = [
+    {id:1,title:"Sum of Two Numbers",topic:"Biến & kiểu dữ liệu",difficulty:"Easy",solved:true,description:"Nhập hai số nguyên a và b. In ra tổng của hai số.",input:"Một dòng chứa hai số nguyên a và b.",output:"In ra tổng a + b.",sampleIn:"5 7",sampleOut:"12"},
+    {id:2,title:"Sum of Array",topic:"Mảng",difficulty:"Easy",solved:false,description:"Cho mảng gồm N số nguyên. Hãy tính tổng tất cả phần tử trong mảng.",input:"Dòng đầu chứa N. Dòng tiếp theo chứa N số nguyên.",output:"In ra tổng các phần tử.",sampleIn:"5\\n1 2 3 4 5",sampleOut:"15"},
+    {id:3,title:"Even or Odd",topic:"Câu lệnh điều kiện",difficulty:"Easy",solved:true,description:"Nhập một số nguyên n. Kiểm tra n là số chẵn hay số lẻ.",input:"Một số nguyên n.",output:"In EVEN nếu chẵn, ODD nếu lẻ.",sampleIn:"8",sampleOut:"EVEN"},
+    {id:4,title:"Maximum of Three",topic:"Câu lệnh điều kiện",difficulty:"Medium",solved:false,description:"Tìm giá trị lớn nhất trong ba số nguyên a, b, c.",input:"Một dòng chứa ba số nguyên.",output:"In ra số lớn nhất.",sampleIn:"4 9 2",sampleOut:"9"},
+    {id:5,title:"Reverse a String",topic:"Chuỗi",difficulty:"Medium",solved:false,description:"Nhập một chuỗi không chứa khoảng trắng. In chuỗi theo thứ tự đảo ngược.",input:"Một chuỗi ký tự.",output:"Chuỗi sau khi đảo ngược.",sampleIn:"hello",sampleOut:"olleh"},
+    {id:6,title:"Pointer Swap",topic:"Con trỏ",difficulty:"Hard",solved:false,description:"Viết hàm hoán đổi giá trị hai số nguyên bằng cách sử dụng con trỏ.",input:"Hai số nguyên a và b.",output:"In hai giá trị sau khi hoán đổi.",sampleIn:"3 8",sampleOut:"8 3"}
+  ];
+  let currentProblem = problems[0];
+ 
+  function showPage(page) {
+    document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === page));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+    const names = {dashboard:'Tổng quan',problems:'Bài tập',editor:'Code Playground',submissions:'Lịch sử nộp bài',contests:'Cuộc thi',leaderboard:'Bảng xếp hạng',profile:'Hồ sơ của tôi'};
+    document.getElementById('breadcrumb').textContent = names[page] || '';
+    if(page === 'problems') renderProblems();
+  }
+  document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => showPage(btn.dataset.page)));
+ 
+  function difficultyTag(d) { return `<span class="tag ${d.toLowerCase()}">${d}</span>`; }
+  function renderProblems() {
+    const q = (document.getElementById('searchProblem')?.value || '').toLowerCase();
+    const d = document.getElementById('difficultyFilter')?.value || '';
+    const t = document.getElementById('topicFilter')?.value || '';
+    const filtered = problems.filter(p => p.title.toLowerCase().includes(q) && (!d || p.difficulty === d) && (!t || p.topic === t));
+    document.getElementById('problemCount').textContent = `${filtered.length} bài tập`;
+    document.getElementById('problem-list').innerHTML = filtered.length ? filtered.map(p => `
+      <div class="problem-row">
+        <div><div class="problem-title" onclick="openProblem(${p.id})">${p.id}. ${p.title}</div><div class="meta">${p.topic}</div></div>
+        ${difficultyTag(p.difficulty)}
+        <span class="status">${p.solved ? '✓ Đã giải' : 'Chưa giải'}</span>
+      </div>`).join('') : '<div class="empty">Không tìm thấy bài tập phù hợp.</div>';
+  }
+  function renderRecommended() {
+    document.getElementById('recommended-list').innerHTML = problems.slice(0,4).map(p => `
+      <div class="problem-row">
+        <div><div class="problem-title" onclick="openProblem(${p.id})">${p.title}</div><div class="meta">${p.topic}</div></div>
+        ${difficultyTag(p.difficulty)}
+        <span class="status">${p.solved ? '✓' : '→'}</span>
+      </div>`).join('');
+  }
+  function openProblem(id) {
+    currentProblem = problems.find(p => p.id === id) || problems[0];
+    document.getElementById('editor-title').textContent = currentProblem.title;
+    document.getElementById('editor-description').textContent = currentProblem.description;
+    document.getElementById('editor-difficulty').textContent = currentProblem.difficulty.toUpperCase();
+    document.getElementById('editor-difficulty').className = 'tag ' + currentProblem.difficulty.toLowerCase();
+    document.getElementById('editor-topic').textContent = currentProblem.topic;
+    document.getElementById('editor-input').textContent = currentProblem.input;
+    document.getElementById('editor-output').textContent = currentProblem.output;
+    document.getElementById('sample-input').textContent = currentProblem.sampleIn;
+    document.getElementById('sample-output').textContent = currentProblem.sampleOut;
+    document.getElementById('result-status').textContent = 'Chưa chạy';
+    document.getElementById('consoleOutput').textContent = 'Sẵn sàng chạy thử bài: ' + currentProblem.title;
+    const templates = {
+      1:'#include <stdio.h>\\n\\nint main() {\\n    int a, b;\\n    scanf("%d %d", &a, &b);\\n    printf("%d\\\\n", a + b);\\n    return 0;\\n}',
+      2:'#include <stdio.h>\\n\\nint main() {\\n    int n, sum = 0, x;\\n    scanf("%d", &n);\\n    for (int i = 0; i < n; i++) {\\n        scanf("%d", &x);\\n        sum += x;\\n    }\\n    printf("%d\\\\n", sum);\\n    return 0;\\n}',
+      3:'#include <stdio.h>\\n\\nint main() {\\n    int n;\\n    scanf("%d", &n);\\n    printf(n % 2 == 0 ? "EVEN\\\\n" : "ODD\\\\n");\\n    return 0;\\n}'
+    };
+    document.getElementById('codeEditor').value = templates[id] || '#include <stdio.h>\\n\\nint main() {\\n    // Viet loi giai cua ban tai day\\n    return 0;\\n}';
+    showPage('editor');
+  }
+  function runCode() {
+    document.getElementById('result-status').textContent = 'Demo';
+    document.getElementById('consoleOutput').textContent =
+      '▶ Đã nhận yêu cầu Run cho "' + currentProblem.title + '".\\n\\n' +
+      'Đây là giao diện HTML demo: chưa biên dịch hoặc thực thi mã nguồn thật.\\n' +
+      'Khi tích hợp backend + Judge0/sandbox, kết quả stdout, stderr và thời gian chạy sẽ hiển thị tại đây.';
+    toast('Đã mô phỏng thao tác Run.');
+  }
+  function submitCode() {
+    const code = document.getElementById('codeEditor').value.trim();
+    if (!code) { toast('Bạn chưa nhập mã nguồn.'); return; }
+    const id = 'SUB-' + Math.floor(10000 + Math.random()*89999);
+    const row = `<tr><td>${currentProblem.title}</td><td>${document.getElementById('language').value.toUpperCase()}</td><td style="color:var(--yellow)">Pending (Demo)</td><td>—</td><td>Vừa xong</td></tr>`;
+    document.getElementById('submissionRows').insertAdjacentHTML('afterbegin', row);
+    document.getElementById('result-status').textContent = 'Pending';
+    document.getElementById('consoleOutput').textContent =
+      'Submission ID: ' + id + '\\nĐã tạo bản ghi nộp bài demo.\\n' +
+      'Chưa có Judge Engine kết nối nên hệ thống chưa thể xác định Accepted/Wrong Answer.';
+    toast('Đã tạo lượt nộp bài demo.');
+  }
+  function toast(message) {
+    const el = document.getElementById('toast');
+    el.textContent = message; el.classList.add('show');
+    clearTimeout(window.toastTimer); window.toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+  function toggleSidebar() { toast('Menu điều hướng nằm ở thanh bên trên màn hình lớn.'); }
+  document.getElementById('codeEditor').addEventListener('keydown', e => {
+    if(e.key === 'Tab') { e.preventDefault(); const s=e.target.selectionStart, end=e.target.selectionEnd; e.target.setRangeText('    ',s,end,'end'); }
+    if((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); runCode(); }
+  });
+  renderRecommended();
+  renderProblems();
+</script>
+</body>
 </html>
